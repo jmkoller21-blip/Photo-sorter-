@@ -1,0 +1,6 @@
+numpy>=1.26
+Pillow>=10.0
+rawpy>=0.19
+imagehash>=4.3
+opencv-python-headless>=4.9
+pytest>=8.0

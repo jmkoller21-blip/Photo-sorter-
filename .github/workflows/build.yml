@@ -1,0 +1,35 @@
+name: Build installers
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -r requirements.txt pyinstaller
+      - run: pyinstaller packaging/photo_sorter.spec --noconfirm
+      - run: choco install innosetup -y
+      - run: iscc packaging\windows\installer.iss
+      - uses: actions/upload-artifact@v4
+        with: { name: windows-installer, path: dist/PhotoSorter-Setup.exe }
+
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -r requirements.txt pyinstaller
+      - run: pyinstaller packaging/photo_sorter.spec --noconfirm
+      - name: Get appimagetool
+        run: |
+          curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool && sudo mv appimagetool /usr/local/bin/
+      - run: packaging/linux/build_appimage.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: linux-appimage, path: dist/PhotoSorter-x86_64.AppImage }

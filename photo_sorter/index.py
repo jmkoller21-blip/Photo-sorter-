@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from .analysis import analyze_photo
+from .loader import load_rgb
 from .grouping import group_similar
 from .loader import discover
 
@@ -12,7 +13,7 @@ INDEX_NAME = "photo_sorter_index.json"
 BLUR_THRESHOLD = 100.0  # Laplacian variance below this is flagged as likely blurry
 
 
-def build_index(folder: Path) -> dict:
+def build_index(folder: Path, tagger=None) -> dict:
     files = discover(folder)
     stats = []
     for path in files:
@@ -32,7 +33,8 @@ def build_index(folder: Path) -> dict:
                 "blurry": s.sharpness < BLUR_THRESHOLD,
                 "group": group_id,
                 "group_best": s.path == best.path,
-                "decision": "unsorted",  # later: keep / reject, set in the gallery
+                "tags": tagger.tag(load_rgb(s.path)) if tagger else [],
+                "decision": "unsorted",  # set in the gallery: keep / reject / unsorted
             })
     return {"version": 1, "folder": str(folder), "photos": photos}
 

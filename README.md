@@ -12,10 +12,28 @@ Runs on Windows and Linux. Reads RAW (CR2, NEF, ARW, DNG, ...) and JPEG files.
 
 ## Status
 - [x] Core engine: file discovery, RAW/JPEG loading, sharpness scoring, perceptual-hash grouping
-- [ ] Subject tagging with a local ONNX model
-- [ ] PySide6 gallery UI
-- [ ] Apply step (writes sorted folders after confirmation)
-- [ ] Windows installer and Linux AppImage
+- [x] Subject tagging: works with a local ONNX classifier (see below)
+- [x] PySide6 gallery: grid, blurry/decision filters, keep/reject/unsorted (K/R/U keys), preview
+- [x] Apply step: copies Keep/ and Reject/ after a confirmation summary; never moves or deletes originals
+- [x] Packaging: PyInstaller build (Linux verified), Inno Setup script for Windows, AppImage script, GitHub Actions workflow
+- [ ] Windows installer and AppImage not yet verified by a real build (see Packaging)
+
+## Subject tagging
+No model is bundled. To enable tags, place an ONNX image classifier and a labels file (one label per line) at:
+- `~/.photo_sorter/model.onnx`
+- `~/.photo_sorter/labels.txt`
+
+Without them, the app runs with blur and grouping only.
+
+## Usage
+    python -m photo_sorter analyze /path/to/shoot     # scan and write the index
+    python -m photo_sorter gallery /path/to/shoot     # review, then Apply
+
+## Packaging
+    pyinstaller packaging/photo_sorter.spec --noconfirm
+- Windows: compile `packaging/windows/installer.iss` with Inno Setup (`iscc`) to get `dist/PhotoSorter-Setup.exe`.
+- Linux: `packaging/linux/build_appimage.sh` (needs `appimagetool`).
+- CI: `.github/workflows/build.yml` builds both on a `v*` tag.
 
 ## Development
     python -m venv .venv

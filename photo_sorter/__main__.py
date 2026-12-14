@@ -12,7 +12,13 @@ def main() -> None:
     sub = parser.add_subparsers(dest="command", required=True)
     analyze = sub.add_parser("analyze", help="scan a shoot folder and write the index")
     analyze.add_argument("folder", type=Path)
+    gallery = sub.add_parser("gallery", help="open the review window")
+    gallery.add_argument("folder", type=Path, nargs="?")
     args = parser.parse_args()
+
+    if args.command == "gallery":
+        from .gallery import run
+        raise SystemExit(run(str(args.folder) if args.folder else None))
 
     if args.command == "analyze":
         folder = args.folder.expanduser().resolve()

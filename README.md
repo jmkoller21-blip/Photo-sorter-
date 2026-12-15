@@ -33,7 +33,8 @@ Without them, the app runs with blur and grouping only.
     pyinstaller packaging/photo_sorter.spec --noconfirm
 - Windows: compile `packaging/windows/installer.iss` with Inno Setup (`iscc`) to get `dist/PhotoSorter-Setup.exe`.
 - Linux: `packaging/linux/build_appimage.sh` (needs `appimagetool`).
-- CI: `.github/workflows/build.yml` builds both on a `v*` tag.
+- CI: pushing a `v*` tag (e.g. `v0.2.0`) builds `PhotoSorter-Setup.exe` (Windows) and `photo-sorter_<version>_amd64.deb` (Linux), then attaches both to a GitHub Release.
+- Build the `.deb` locally: `packaging/linux/build_deb.sh 0.2.0` (after PyInstaller).
 
 ## Development
     python -m venv .venv

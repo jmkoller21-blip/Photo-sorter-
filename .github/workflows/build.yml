@@ -1,8 +1,11 @@
-name: Build installers
+name: Build and release
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   windows:
@@ -13,10 +16,12 @@ jobs:
         with: { python-version: "3.11" }
       - run: pip install -r requirements.txt pyinstaller
       - run: pyinstaller packaging/photo_sorter.spec --noconfirm
-      - run: choco install innosetup -y
+      - run: choco install innosetup -y --no-progress
       - run: iscc packaging\windows\installer.iss
+        env:
+          APP_VERSION: ${{ github.ref_name }}
       - uses: actions/upload-artifact@v4
-        with: { name: windows-installer, path: dist/PhotoSorter-Setup.exe }
+        with: { name: windows, path: dist/PhotoSorter-Setup.exe }
 
   linux:
     runs-on: ubuntu-22.04
@@ -26,10 +31,19 @@ jobs:
         with: { python-version: "3.11" }
       - run: pip install -r requirements.txt pyinstaller
       - run: pyinstaller packaging/photo_sorter.spec --noconfirm
-      - name: Get appimagetool
-        run: |
-          curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
-          chmod +x appimagetool && sudo mv appimagetool /usr/local/bin/
-      - run: packaging/linux/build_appimage.sh
+      - name: Build .deb
+        run: packaging/linux/build_deb.sh "${GITHUB_REF_NAME#v}"
       - uses: actions/upload-artifact@v4
-        with: { name: linux-appimage, path: dist/PhotoSorter-x86_64.AppImage }
+        with: { name: linux, path: dist/photo-sorter_*.deb }
+
+  release:
+    needs: [windows, linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: assets, merge-multiple: true }
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" assets/* --title "Photo Sorter $GITHUB_REF_NAME" --generate-notes
